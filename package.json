@@ -5,7 +5,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "bun run --watch src/index.ts",
     "lint": "biome lint .",
-    "check": "biome check . --write"
+    "check": "biome check . --write",
+    "db:push": "bun src/db/index.ts"
   },
   "dependencies": {
     "@elysiajs/jwt": "^1.4.2",

@@ -23,3 +23,13 @@ db.run(`
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 )`);
+
+// Untuk menampilkan log saat menjalankan file ini
+if (import.meta.main) {
+	const tables = db
+		.query("SELECT name FROM sqlite_master WHERE type = ? AND name != ?")
+		.all("table", "sqlite_sequence") as { name: string }[];
+	console.log(
+		`Database pushed (${db.filename}): ${tables.map((t) => t.name).join(", ")}`,
+	);
+}
