@@ -1,9 +1,22 @@
 import { Database } from "bun:sqlite";
 
+/**
+ * Instance koneksi database SQLite utama aplikasi forum.
+ * Membaca path database dari `process.env.DATABASE_URL` (default `"forum.sqlite"`),
+ * mengaktifkan constraint foreign key, serta memastikan tabel `users` dan `threads` tersedia.
+ *
+ * Tables explained:
+ * - `users`: Menyimpan kredensial pengguna (`id`, `username`, `email`, `password`, `created_at`).
+ * - `threads`: Menyimpan pertanyaan/diskusi dengan relasi foreign key `user_id` ke `users(id)`.
+ *
+ * @returns {Database} Instance database `bun:sqlite` yang siap digunakan oleh seluruh model.
+ */
 export const db = new Database(process.env.DATABASE_URL || "forum.sqlite");
 
+// SQLite menonaktifkan foreign key secara default per koneksi; aktifkan agar ON DELETE CASCADE berjalan
 db.run("PRAGMA foreign_keys = ON;");
 
+// Tabel pengguna untuk autentikasi dan relasi pemilik thread
 db.run(`
     CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -13,6 +26,7 @@ db.run(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 )`);
 
+// Tabel thread diskusi dengan relasi one-to-many ke users
 db.run(`
     CREATE TABLE IF NOT EXISTS threads (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

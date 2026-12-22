@@ -1,6 +1,10 @@
 import { jwt } from "@elysiajs/jwt";
 import { Elysia } from "elysia";
 
+/**
+ * Secret key untuk menandatangani dan memverifikasi token JWT.
+ * Diambil dari environment variable `JWT_SECRET`; aplikasi akan gagal startup jika belum diset.
+ */
 const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret) {
 	throw new Error("JWT_SECRET environment variable is required");
@@ -12,6 +16,12 @@ export interface AuthUser {
 	email: string;
 }
 
+/**
+ * Plugin JWT `@elysiajs/jwt` yang dipakai bersama oleh `authMiddleware` dan `authRoutes`.
+ * Memastikan proses sign (login) dan verify (protected routes) memakai secret yang sama.
+ *
+ * @returns {Elysia} Plugin JWT bernama `"jwt"`.
+ */
 export const jwtPlugin = jwt({
 	name: "jwt",
 	secret: jwtSecret,

@@ -10,8 +10,24 @@ import {
 } from "../dto/thread";
 import { authMiddleware } from "../middlewares/auth";
 
+/**
+ * Router Elysia untuk endpoint thread diskusi di bawah prefix `/api/threads`.
+ * Menggabungkan endpoint publik dan endpoint terproteksi (`{ isAuth: true }` dari `authMiddleware`),
+ * lengkap dengan validasi DTO dan schema response Swagger UI (`200`, `201`, `400`, `401`, `403`, `404`).
+ *
+ * Endpoints explained:
+ * - `GET /api/threads`: Mengambil daftar semua thread (publik).
+ * - `GET /api/threads/my-threads`: Mengambil daftar thread milik pengguna login (wajib JWT).
+ * - `GET /api/threads/:id`: Mengambil detail thread berdasarkan ID (publik).
+ * - `POST /api/threads`: Membuat thread baru (wajib JWT).
+ * - `PUT /api/threads/:id`: Mengubah thread milik sendiri (wajib JWT, `403` jika bukan pemilik).
+ * - `DELETE /api/threads/:id`: Menghapus thread milik sendiri (wajib JWT, `403` jika bukan pemilik).
+ *
+ * @returns {Elysia} Instance router Elysia untuk modul thread.
+ */
 export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 	.use(authMiddleware)
+	// Daftar seluruh thread (publik)
 	.get(
 		"/",
 		({ status }) => {
@@ -30,6 +46,7 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 			},
 		},
 	)
+	// Didaftarkan sebelum `/:id` agar path statis `/my-threads` tidak tertangkap sebagai parameter ID
 	.get(
 		"/my-threads",
 		({ user, status }) => {
@@ -51,6 +68,7 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 			},
 		},
 	)
+	// Detail thread berdasarkan ID (publik)
 	.get(
 		"/:id",
 		({ params, status }) => {
@@ -79,6 +97,7 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 			},
 		},
 	)
+	// Buat thread baru (wajib login)
 	.post(
 		"/",
 		({ body, user, status }) => {
@@ -110,6 +129,7 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 			},
 		},
 	)
+	// Ubah thread (wajib login & hanya pembuat thread)
 	.put(
 		"/:id",
 		({ params, body, user, status }) => {
@@ -144,6 +164,7 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 			},
 		},
 	)
+	// Hapus thread (wajib login & hanya pembuat thread)
 	.delete(
 		"/:id",
 		({ params, user, status }) => {

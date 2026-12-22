@@ -3,7 +3,16 @@ import { type PublicUser, UserModel } from "../models/user";
 type AuthResponse<T> =
 	({ ok: true } & T) | { ok: false; status: 400 | 401; error: string };
 
+/**
+ * Controller untuk menangani business logic autentikasi pengguna.
+ * Terpisah dari layer HTTP Elysia agar logika validasi, hashing password, dan verifikasi mudah diuji.
+ *
+ * Method explained:
+ * - `register`: Memvalidasi input, mengecek duplikat email/username, meng-hash password dengan `Bun.password`, dan membuat user baru.
+ * - `login`: Memverifikasi kredensial terhadap hash di DB lalu menghasilkan JWT token melalui callback `signToken`.
+ */
 export const authController = {
+	// Memvalidasi input, mengecek duplikat email/username, meng-hash password, dan menyimpan user baru.
 	async register(data: {
 		username: string;
 		email: string;
@@ -47,6 +56,7 @@ export const authController = {
 		return { ok: true, user };
 	},
 
+	// Memverifikasi kredensial pengguna lalu menandatangani token JWT melalui callback `signToken`.
 	async login(
 		data: { email: string; password: string },
 		signToken: (payload: {
@@ -88,6 +98,7 @@ export const authController = {
 			};
 		}
 
+		// Gunakan `sub` bertipe string sesuai standar klaim JWT dan pengecekan di `authMiddleware`
 		const token = await signToken({
 			sub: String(existingUser.id),
 			username: existingUser.username,

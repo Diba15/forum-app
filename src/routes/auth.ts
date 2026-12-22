@@ -3,13 +3,26 @@ import { authController } from "../controllers/auth";
 import { ErrorDto, LoginDto, PublicUserDto, RegisterDto } from "../dto/auth";
 import { jwtPlugin } from "../middlewares/auth";
 
+/**
+ * Router Elysia untuk endpoint autentikasi di bawah prefix `/api/auth`.
+ * Menghubungkan validasi DTO (`RegisterDto`, `LoginDto`), `jwtPlugin`, dan `authController`,
+ * serta menyertakan schema response (`200`, `201`, `400`, `401`) untuk dokumentasi Swagger UI.
+ *
+ * Endpoints explained:
+ * - `POST /api/auth/register`: Mendaftarkan pengguna baru dengan password ter-hash (`201`).
+ * - `POST /api/auth/login`: Memverifikasi login dan mengembalikan token JWT (`200`).
+ *
+ * @returns {Elysia} Instance router Elysia untuk modul auth.
+ */
 export const authRoutes = new Elysia({ prefix: "/api/auth" })
 	.use(jwtPlugin)
+	// Endpoint registrasi pengguna baru
 	.post(
 		"/register",
 		async ({ body, status }) => {
 			const result = await authController.register(body);
 			if (!result.ok) {
+				// Register hanya mengembalikan error validasi/duplikat (400), jadi tidak memancarkan 401 ke schema Swagger
 				return status(400, { error: result.error });
 			}
 
@@ -33,6 +46,7 @@ export const authRoutes = new Elysia({ prefix: "/api/auth" })
 			},
 		},
 	)
+	// Endpoint login untuk memperoleh token JWT
 	.post(
 		"/login",
 		async ({ body, jwt, status }) => {
