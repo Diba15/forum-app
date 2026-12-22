@@ -1,10 +1,14 @@
 import { swagger } from "@elysiajs/swagger";
 import { Elysia } from "elysia";
+import { authRoutes } from "./routes/auth";
+import { userRoutes } from "./routes/user";
 import "./db";
 
 const port = Number(process.env.PORT) || 3000;
 
 export const app = new Elysia()
+	.use(authRoutes)
+	.use(userRoutes)
 	.use(
 		swagger({
 			provider: "swagger-ui",
