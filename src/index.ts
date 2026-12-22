@@ -7,6 +7,28 @@ import "./db";
 const port = Number(process.env.PORT) || 3000;
 
 export const app = new Elysia()
+	.onError(({ code, error, set }) => {
+		if (code === "VALIDATION") {
+			set.status = 400;
+			return {
+				error: "Validation failed",
+				details: error.message,
+			};
+		}
+
+		if (code === "NOT_FOUND") {
+			set.status = 404;
+			return {
+				error: "Route not found",
+			};
+		}
+
+		console.error(error);
+		set.status = 500;
+		return {
+			error: "Internal server error",
+		};
+	})
 	.use(authRoutes)
 	.use(userRoutes)
 	.use(
@@ -37,31 +59,9 @@ export const app = new Elysia()
 			},
 		}),
 	)
-	.onError(({ code, error, set }) => {
-		if (code === "VALIDATION") {
-			set.status = 400;
-			return {
-				error: "Validation failed",
-				details: error.message,
-			};
-		}
-
-		if (code === "NOT_FOUND") {
-			set.status = 404;
-			return {
-				error: "Route not found",
-			};
-		}
-
-		console.error(error);
-		set.status = 500;
-		return {
-			error: "Internal server error",
-		};
-	})
 	.get("/", () => ({
 		message: "Forum API is running",
-		docs: "/swagger",
+		docs: "/docs",
 	}));
 
 if (import.meta.main) {
@@ -70,6 +70,6 @@ if (import.meta.main) {
 		`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`,
 	);
 	console.log(
-		`📚 Swagger UI available at http://${app.server?.hostname}:${app.server?.port}/swagger`,
+		`📚 Swagger UI available at http://${app.server?.hostname}:${app.server?.port}/docs`,
 	);
 }
