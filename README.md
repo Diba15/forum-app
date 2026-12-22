@@ -77,6 +77,8 @@ Dokumentasi API tersedia di:
 http://localhost:3000/docs
 ```
 
+![Swagger UI](public/images/swagger.png)
+
 Endpoint yang membutuhkan JWT dapat diuji dengan mengisi `Authorization: Bearer <token>` pada Swagger UI.
 
 ## Endpoint API
