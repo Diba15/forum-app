@@ -1,8 +1,6 @@
 import { swagger } from "@elysiajs/swagger";
 import { Elysia } from "elysia";
-import { authRoutes } from "./routes/auth";
-import { threadRoutes } from "./routes/thread";
-import { userRoutes } from "./routes/user";
+import { routes } from "./routes";
 import "./db";
 
 /**
@@ -46,9 +44,7 @@ export const app = new Elysia()
 			error: "Internal server error",
 		};
 	})
-	.use(authRoutes)
-	.use(userRoutes)
-	.use(threadRoutes)
+	.use(routes)
 	.use(
 		swagger({
 			provider: "swagger-ui",
