@@ -1,6 +1,11 @@
 import { t as dto, Elysia } from "elysia";
 import { jwtPlugin } from "../../middlewares/auth";
-import { ErrorDto } from "../../utils/error.dto";
+import {
+	ErrorDto,
+	errorResponse,
+	SuccessDto,
+	successResponse,
+} from "../../utils/response";
 import { PublicUserDto } from "../users/user.dto";
 import { authController } from "./auth.controller";
 import { LoginDto, RegisterDto } from "./auth.dto";
@@ -25,21 +30,18 @@ export const authRoutes = new Elysia({ prefix: "/api/auth" })
 			const result = await authController.register(body);
 			if (!result.ok) {
 				// Register hanya mengembalikan error validasi/duplikat (400), jadi tidak memancarkan 401 ke schema Swagger
-				return status(400, { error: result.error });
+				return status(400, errorResponse(result.error));
 			}
 
-			return status(201, {
-				message: "User registered successfully",
-				user: result.user,
-			});
+			return status(
+				201,
+				successResponse(result.user, "User registered successfully"),
+			);
 		},
 		{
 			body: RegisterDto,
 			response: {
-				201: dto.Object({
-					message: dto.String(),
-					user: PublicUserDto,
-				}),
+				201: SuccessDto(PublicUserDto),
 				400: ErrorDto,
 			},
 			detail: {
@@ -56,23 +58,29 @@ export const authRoutes = new Elysia({ prefix: "/api/auth" })
 				jwt.sign(payload),
 			);
 			if (!result.ok) {
-				return status(result.status, { error: result.error });
+				return status(result.status, errorResponse(result.error));
 			}
 
-			return status(200, {
-				message: "Login successful",
-				token: result.token,
-				user: result.user,
-			});
+			return status(
+				200,
+				successResponse(
+					{
+						token: result.token,
+						user: result.user,
+					},
+					"Login successful",
+				),
+			);
 		},
 		{
 			body: LoginDto,
 			response: {
-				200: dto.Object({
-					message: dto.String(),
-					token: dto.String(),
-					user: PublicUserDto,
-				}),
+				200: SuccessDto(
+					dto.Object({
+						token: dto.String(),
+						user: PublicUserDto,
+					}),
+				),
 				400: ErrorDto,
 				401: ErrorDto,
 			},

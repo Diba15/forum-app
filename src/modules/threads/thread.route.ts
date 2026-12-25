@@ -1,6 +1,11 @@
 import { t as dto, Elysia } from "elysia";
 import { authMiddleware } from "../../middlewares/auth";
-import { ErrorDto } from "../../utils/error.dto";
+import {
+	ErrorDto,
+	errorResponse,
+	SuccessDto,
+	successResponse,
+} from "../../utils/response";
 import { threadController } from "./thread.controller";
 import {
 	CreateThreadDto,
@@ -32,13 +37,14 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 		"/",
 		({ status }) => {
 			const result = threadController.getAll();
-			return status(200, { threads: result.threads });
+			return status(
+				200,
+				successResponse(result.threads, "Threads retrieved successfully"),
+			);
 		},
 		{
 			response: {
-				200: dto.Object({
-					threads: dto.Array(ThreadWithAuthorDto),
-				}),
+				200: SuccessDto(dto.Array(ThreadWithAuthorDto)),
 			},
 			detail: {
 				tags: ["Threads"],
@@ -51,14 +57,15 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 		"/my-threads",
 		({ user, status }) => {
 			const result = threadController.getMyThreads(user.id);
-			return status(200, { threads: result.threads });
+			return status(
+				200,
+				successResponse(result.threads, "My threads retrieved successfully"),
+			);
 		},
 		{
 			isAuth: true,
 			response: {
-				200: dto.Object({
-					threads: dto.Array(ThreadDto),
-				}),
+				200: SuccessDto(dto.Array(ThreadDto)),
 				401: ErrorDto,
 			},
 			detail: {
@@ -75,19 +82,20 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 			const result = threadController.getById(params.id);
 			if (!result.ok) {
 				if (result.status === 400) {
-					return status(400, { error: result.error });
+					return status(400, errorResponse(result.error));
 				}
-				return status(404, { error: result.error });
+				return status(404, errorResponse(result.error));
 			}
 
-			return status(200, { thread: result.thread });
+			return status(
+				200,
+				successResponse(result.thread, "Thread retrieved successfully"),
+			);
 		},
 		{
 			params: ThreadParamsDto,
 			response: {
-				200: dto.Object({
-					thread: ThreadWithAuthorDto,
-				}),
+				200: SuccessDto(ThreadWithAuthorDto),
 				400: ErrorDto,
 				404: ErrorDto,
 			},
@@ -103,22 +111,19 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 		({ body, user, status }) => {
 			const result = threadController.create(user.id, body);
 			if (!result.ok) {
-				return status(400, { error: result.error });
+				return status(400, errorResponse(result.error));
 			}
 
-			return status(201, {
-				message: "Thread created successfully",
-				thread: result.thread,
-			});
+			return status(
+				201,
+				successResponse(result.thread, "Thread created successfully"),
+			);
 		},
 		{
 			isAuth: true,
 			body: CreateThreadDto,
 			response: {
-				201: dto.Object({
-					message: dto.String(),
-					thread: ThreadWithAuthorDto,
-				}),
+				201: SuccessDto(ThreadWithAuthorDto),
 				400: ErrorDto,
 				401: ErrorDto,
 			},
@@ -135,23 +140,20 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 		({ params, body, user, status }) => {
 			const result = threadController.update(params.id, user.id, body);
 			if (!result.ok) {
-				return status(result.status, { error: result.error });
+				return status(result.status, errorResponse(result.error));
 			}
 
-			return status(200, {
-				message: "Thread updated successfully",
-				thread: result.thread,
-			});
+			return status(
+				200,
+				successResponse(result.thread, "Thread updated successfully"),
+			);
 		},
 		{
 			isAuth: true,
 			params: ThreadParamsDto,
 			body: UpdateThreadDto,
 			response: {
-				200: dto.Object({
-					message: dto.String(),
-					thread: ThreadWithAuthorDto,
-				}),
+				200: SuccessDto(ThreadWithAuthorDto),
 				400: ErrorDto,
 				401: ErrorDto,
 				403: ErrorDto,
@@ -170,18 +172,16 @@ export const threadRoutes = new Elysia({ prefix: "/api/threads" })
 		({ params, user, status }) => {
 			const result = threadController.delete(params.id, user.id);
 			if (!result.ok) {
-				return status(result.status, { error: result.error });
+				return status(result.status, errorResponse(result.error));
 			}
 
-			return status(200, { message: result.message });
+			return status(200, successResponse(null, result.message));
 		},
 		{
 			isAuth: true,
 			params: ThreadParamsDto,
 			response: {
-				200: dto.Object({
-					message: dto.String(),
-				}),
+				200: SuccessDto(dto.Null()),
 				400: ErrorDto,
 				401: ErrorDto,
 				403: ErrorDto,

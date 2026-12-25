@@ -1,5 +1,6 @@
 import { jwt } from "@elysiajs/jwt";
 import { Elysia } from "elysia";
+import { errorResponse } from "../utils/response";
 
 /**
  * Secret key untuk menandatangani dan memverifikasi token JWT.
@@ -46,16 +47,18 @@ export const authMiddleware = new Elysia({ name: "auth-middleware" })
 			async resolve({ jwt, headers, status }) {
 				const authHeader = headers.authorization;
 				if (!authHeader?.startsWith("Bearer ")) {
-					return status(401, {
-						error: "Unauthorized: token tidak ditemukan",
-					});
+					return status(
+						401,
+						errorResponse("Unauthorized: token tidak ditemukan"),
+					);
 				}
 
 				const token = authHeader.slice(7).trim();
 				if (!token) {
-					return status(401, {
-						error: "Unauthorized: token tidak ditemukan",
-					});
+					return status(
+						401,
+						errorResponse("Unauthorized: token tidak ditemukan"),
+					);
 				}
 
 				const payload = await jwt.verify(token);
@@ -65,16 +68,12 @@ export const authMiddleware = new Elysia({ name: "auth-middleware" })
 					typeof payload.username !== "string" ||
 					typeof payload.email !== "string"
 				) {
-					return status(401, {
-						error: "Unauthorized: token tidak valid",
-					});
+					return status(401, errorResponse("Unauthorized: token tidak valid"));
 				}
 
 				const userId = Number(payload.sub);
 				if (!Number.isInteger(userId) || userId <= 0) {
-					return status(401, {
-						error: "Unauthorized: token tidak valid",
-					});
+					return status(401, errorResponse("Unauthorized: token tidak valid"));
 				}
 
 				return {
