@@ -81,7 +81,7 @@ export const app = new Elysia()
 
 // Hanya jalankan HTTP listener saat file dieksekusi langsung (bukan saat di-import untuk testing)
 if (import.meta.main) {
-	app.listen(port);
+	app.listen({port, hostname: "0.0.0.0"});
 	console.log(
 		`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`,
 	);
