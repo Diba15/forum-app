@@ -1,4 +1,4 @@
-import { type PublicUser, UserModel } from "../models/user";
+import { type PublicUser, UserModel } from "./user.model";
 
 type UserResult =
 	| { ok: true; user: PublicUser }

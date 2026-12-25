@@ -1,4 +1,4 @@
-import { db } from "../db";
+import { db } from "../../db";
 
 /** Representasi baris thread pada tabel `threads`. */
 export interface Thread {

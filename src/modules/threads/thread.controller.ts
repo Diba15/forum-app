@@ -2,7 +2,7 @@ import {
 	type Thread,
 	ThreadModel,
 	type ThreadWithAuthor,
-} from "../models/thread";
+} from "./thread.model";
 
 type ThreadResult<T> =
 	({ ok: true } & T) | { ok: false; status: 400 | 403 | 404; error: string };

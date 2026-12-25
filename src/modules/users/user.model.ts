@@ -1,4 +1,4 @@
-import { db } from "../db";
+import { db } from "../../db";
 
 /** Representasi penuh baris pengguna di tabel `users` (termasuk hash password). */
 export interface User {
@@ -23,7 +23,7 @@ export type PublicUser = Omit<User, "password">;
  * - `findPublicById`: Mengambil data profil publik pengguna berdasarkan ID tanpa kolom `password`.
  */
 export const UserModel = {
-	// Menyimpan pengguna baru dan mengembalikan data publik tanpa password. 
+	// Menyimpan pengguna baru dan mengembalikan data publik tanpa password.
 	create(data: {
 		username: string;
 		email: string;

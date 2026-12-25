@@ -1,14 +1,14 @@
 import { t as dto, Elysia } from "elysia";
-import { threadController } from "../controllers/thread";
-import { ErrorDto } from "../dto/auth";
+import { authMiddleware } from "../../middlewares/auth";
+import { ErrorDto } from "../../utils/error.dto";
+import { threadController } from "./thread.controller";
 import {
 	CreateThreadDto,
 	ThreadDto,
 	ThreadParamsDto,
 	ThreadWithAuthorDto,
 	UpdateThreadDto,
-} from "../dto/thread";
-import { authMiddleware } from "../middlewares/auth";
+} from "./thread.dto";
 
 /**
  * Router Elysia untuk endpoint thread diskusi di bawah prefix `/api/threads`.

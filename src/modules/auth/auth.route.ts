@@ -1,7 +1,9 @@
 import { t as dto, Elysia } from "elysia";
-import { authController } from "../controllers/auth";
-import { ErrorDto, LoginDto, PublicUserDto, RegisterDto } from "../dto/auth";
-import { jwtPlugin } from "../middlewares/auth";
+import { jwtPlugin } from "../../middlewares/auth";
+import { ErrorDto } from "../../utils/error.dto";
+import { PublicUserDto } from "../users/user.dto";
+import { authController } from "./auth.controller";
+import { LoginDto, RegisterDto } from "./auth.dto";
 
 /**
  * Router Elysia untuk endpoint autentikasi di bawah prefix `/api/auth`.

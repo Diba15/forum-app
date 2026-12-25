@@ -1,4 +1,4 @@
-import { type PublicUser, UserModel } from "../models/user";
+import { type PublicUser, UserModel } from "../users/user.model";
 
 type AuthResponse<T> =
 	({ ok: true } & T) | { ok: false; status: 400 | 401; error: string };

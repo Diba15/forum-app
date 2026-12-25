@@ -1,10 +1,11 @@
-import { Elysia, t } from "elysia";
-import { UserController } from "../controllers/user";
-import { PublicUserDto } from "../dto/auth";
+import { t as dto, Elysia } from "elysia";
+import { ErrorDto } from "../../utils/error.dto";
+import { UserController } from "./user.controller";
+import { PublicUserDto, UserParamsDto } from "./user.dto";
 
 /**
  * Router Elysia untuk endpoint pengguna di bawah prefix `/api/users`.
- * Memvalidasi parameter `:id` dengan `t.Numeric()` dan mendokumentasikan response `200`, `400`, serta `404` di Swagger UI.
+ * Memvalidasi parameter `:id` dengan `UserParamsDto` dan mendokumentasikan response `200`, `400`, serta `404` di Swagger UI.
  *
  * Endpoints explained:
  * - `GET /api/users/:id`: Mengambil profil publik pengguna berdasarkan ID tanpa menyertakan password.
@@ -22,15 +23,13 @@ export const userRoutes = new Elysia({ prefix: "/api/users" }).get(
 		return status(200, { user: result.user });
 	},
 	{
-		params: t.Object({
-			id: t.Numeric(),
-		}),
+		params: UserParamsDto,
 		response: {
-			200: t.Object({
+			200: dto.Object({
 				user: PublicUserDto,
 			}),
-			400: t.Object({ error: t.String() }),
-			404: t.Object({ error: t.String() }),
+			400: ErrorDto,
+			404: ErrorDto,
 		},
 		detail: {
 			tags: ["Users"],
